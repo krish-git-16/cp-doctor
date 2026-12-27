@@ -8,6 +8,7 @@ import Practice from "./pages/Practice";
 import Profile from "./pages/Profile";
 import ConnectHandle from "./pages/ConnectHandle";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AIChat from "./pages/AIChat";
 
 function App() {
     return (
@@ -23,7 +24,7 @@ function App() {
             <Route path="/connect" element={<ProtectedRoute><ConnectHandle /></ProtectedRoute>} />
             <Route path="/practice" element={<ProtectedRoute><Practice /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-
+            <Route path="/ai-chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
         </Routes>
     );
 }

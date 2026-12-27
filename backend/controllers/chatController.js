@@ -1,0 +1,156 @@
+const aiService = require("../services/aiService");
+const conversationService = require("../services/conversationService");
+
+const createConversation = async (req, res) => {
+    try {
+        const conversationId = await conversationService.createConversation(
+            req.user.id
+        );
+
+        res.status(201).json({
+            message: "Conversation created successfully",
+            conversationId
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: "Failed to create conversation"
+        });
+    }
+};
+
+const getConversations = async (req, res) => {
+    try {
+        const conversations = await conversationService.getConversations(
+            req.user.id
+        );
+
+        res.status(200).json(conversations);
+    } catch (err) {
+        res.status(500).json({
+            message: "Failed to fetch conversations"
+        });
+    }
+};
+
+const getMessages = async (req, res) => {
+    try {
+        const conversationId = req.params.id;
+
+        const conversations = await conversationService.getConversations(
+            req.user.id
+        );
+
+        const conversationExists = conversations.some(
+            (conversation) => conversation.id === Number(conversationId)
+        );
+
+        if (!conversationExists) {
+            return res.status(404).json({
+                message: "Conversation not found"
+            });
+        }
+
+        const messages = await conversationService.getMessages(
+            conversationId
+        );
+
+        res.status(200).json(messages);
+    } catch (err) {
+        res.status(500).json({
+            message: "Failed to fetch messages"
+        });
+    }
+};
+
+const deleteConversation = async (req, res) => {
+    try {
+        const conversationId = req.params.id;
+
+        const deleted = await conversationService.deleteConversation(
+            conversationId,
+            req.user.id
+        );
+
+        if (!deleted) {
+            return res.status(404).json({
+                message: "Conversation not found"
+            });
+        }
+
+        res.status(200).json({
+            message: "Conversation deleted successfully"
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: "Failed to delete conversation"
+        });
+    }
+};
+
+
+const sendMessage = async (req, res) => {
+    try {
+        const conversationId = Number(req.params.id);
+        const { message } = req.body;
+
+        if (!message || !message.trim()) {
+            return res.status(400).json({
+                message: "Message is required"
+            });
+        }
+
+        const conversations = await conversationService.getConversations(
+            req.user.id
+        );
+
+        const conversationExists = conversations.some(
+            (conversation) => conversation.id === conversationId
+        );
+
+        if (!conversationExists) {
+            return res.status(404).json({
+                message: "Conversation not found"
+            });
+        }
+
+        const history = await conversationService.getMessages(
+            conversationId
+        );
+
+        await conversationService.saveMessage(
+            conversationId,
+            "user",
+            message.trim()
+        );
+
+        const aiResponse = await aiService.generateResponse(
+            message.trim(),
+            history
+        );
+
+        await conversationService.saveMessage(
+            conversationId,
+            "assistant",
+            aiResponse
+        );
+
+        res.status(200).json({
+            message: "Response generated successfully",
+            response: aiResponse
+        });
+    } catch (err) {
+        console.error(err);
+
+        res.status(500).json({
+            message: "Failed to generate AI response"
+        });
+    }
+};
+
+module.exports = {
+    createConversation,
+    getConversations,
+    getMessages,
+    deleteConversation,
+    sendMessage
+};

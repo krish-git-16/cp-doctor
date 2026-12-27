@@ -19,3 +19,13 @@ export const loginUser = (data) => API.post("/auth/login", data);
 export const syncHandle = (handle) => API.post("/sync", { handle });
 
 export const getDashboard = () => API.get("/dashboard");
+
+export const createConversation = () => API.post("/chat/conversations");
+
+export const getConversations = () => API.get("/chat/conversations");
+
+export const getMessages = (conversationId) => API.get(`/chat/conversations/${conversationId}/messages`);
+
+export const sendChatMessage = (conversationId, message) => API.post(`/chat/conversations/${conversationId}/messages`, { message });
+
+export const deleteConversation = (conversationId) => API.delete(`/chat/conversations/${conversationId}`);
