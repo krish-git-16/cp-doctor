@@ -116,6 +116,15 @@ const sendMessage = async (req, res) => {
         const history = await conversationService.getMessages(
             conversationId
         );
+        if (history.length === 0) {
+            const title = message.trim().replace(/\s+/g, " ").slice(0, 40);
+
+            await conversationService.updateConversationTitle(
+                conversationId,
+                req.user.id,
+                title
+            );
+        }
 
         await conversationService.saveMessage(
             conversationId,

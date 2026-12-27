@@ -4,9 +4,13 @@ import {
     createConversation,
     getConversations,
     getMessages,
-    sendChatMessage
+    sendChatMessage,
+    deleteConversation
 } from "../services/api";
-
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
+import "highlight.js/styles/github-dark.css";
 function AIChat() {
     const [conversations, setConversations] = useState([]);
     const [activeConversation, setActiveConversation] = useState(null);
@@ -133,6 +137,33 @@ function AIChat() {
         }
     };
 
+    const handleDeleteConversation = async (conversationId) => {
+        try {
+            console.log("Sending delete request:", conversationId);
+
+            const response = await deleteConversation(conversationId);
+
+            console.log("Delete response:", response.status, response.data);
+
+            const updatedConversations = conversations.filter(
+                (conversation) => conversation.id !== conversationId
+            );
+
+            setConversations(updatedConversations);
+
+            if (activeConversation === conversationId) {
+                if (updatedConversations.length > 0) {
+                    await loadMessages(updatedConversations[0].id);
+                } else {
+                    setActiveConversation(null);
+                    setMessages([]);
+                }
+            }
+        } catch (err) {
+            console.error("Delete error:", err.response?.status, err.response?.data || err.message);
+            setError("Failed to delete conversation.");
+        }
+    };
     const handleKeyDown = (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
@@ -162,17 +193,28 @@ function AIChat() {
 
                 <div className="flex-1 overflow-y-auto space-y-2">
                     {conversations.map((conversation) => (
-                        <button
+                        <div
                             key={conversation.id}
-                            onClick={() => loadMessages(conversation.id)}
-                            className={`w-full rounded-lg px-3 py-3 text-left text-sm truncate ${
-                                activeConversation === conversation.id
-                                    ? "bg-gray-700"
-                                    : "hover:bg-gray-800"
-                            }`}
+                            className={`flex items-center gap-2 rounded-lg px-3 py-2 ${activeConversation === conversation.id
+                                ? "bg-gray-700"
+                                : "hover:bg-gray-800"
+                                }`}
                         >
-                            {conversation.title}
-                        </button>
+                            <button
+                                onClick={() => loadMessages(conversation.id)}
+                                className="min-w-0 flex-1 truncate text-left text-sm"
+                            >
+                                {conversation.title}
+                            </button>
+
+                            <button
+                                onClick={() => handleDeleteConversation(conversation.id)}
+                                className="shrink-0 rounded px-2 py-1 text-sm text-gray-400 hover:bg-red-600 hover:text-white"
+                                title="Delete conversation"
+                            >
+                                ×
+                            </button>
+                        </div>
                     ))}
                 </div>
 
@@ -216,20 +258,56 @@ function AIChat() {
                         {messages.map((message, index) => (
                             <div
                                 key={message.id || index}
-                                className={`flex ${
-                                    message.role === "user"
-                                        ? "justify-end"
-                                        : "justify-start"
-                                }`}
+                                className={`flex ${message.role === "user"
+                                    ? "justify-end"
+                                    : "justify-start"
+                                    }`}
                             >
                                 <div
-                                    className={`max-w-[85%] rounded-xl px-5 py-3 whitespace-pre-wrap ${
-                                        message.role === "user"
-                                            ? "bg-blue-600"
-                                            : "bg-gray-800"
-                                    }`}
+                                    className={`max-w-[85%] rounded-xl px-5 py-3 whitespace-pre-wrap ${message.role === "user"
+                                        ? "bg-blue-600"
+                                        : "bg-gray-800"
+                                        }`}
                                 >
-                                    {message.content}
+                                    {message.role === "assistant" ? (
+                                        <ReactMarkdown
+                                            remarkPlugins={[remarkGfm]}
+                                            rehypePlugins={[rehypeHighlight]}
+                                            components={{
+                                                h1: ({ children }) => <h1 className="mb-3 mt-4 text-2xl font-bold">{children}</h1>,
+                                                h2: ({ children }) => <h2 className="mb-3 mt-4 text-xl font-bold">{children}</h2>,
+                                                h3: ({ children }) => <h3 className="mb-2 mt-3 text-lg font-semibold">{children}</h3>,
+                                                p: ({ children }) => <p className="mb-3 leading-7">{children}</p>,
+                                                ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-6">{children}</ul>,
+                                                ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-6">{children}</ol>,
+                                                li: ({ children }) => <li>{children}</li>,
+                                                pre: ({ children }) => (
+                                                    <div className="relative my-4">
+                                                        <button
+                                                            onClick={() => {
+                                                                const code = children?.props?.children || "";
+                                                                navigator.clipboard.writeText(code);
+                                                            }}
+                                                            className="absolute right-2 top-2 rounded bg-gray-700 px-3 py-1 text-xs hover:bg-gray-600"
+                                                        >
+                                                            Copy
+                                                        </button>
+                                                        <pre className="overflow-x-auto rounded-lg bg-gray-950 p-4 pt-10 text-sm">
+                                                            {children}
+                                                        </pre>
+                                                    </div>
+                                                ),
+                                                code: ({ children, className }) => <code className={className}>{children}</code>,
+                                                table: ({ children }) => <table className="my-4 w-full border-collapse text-sm">{children}</table>,
+                                                th: ({ children }) => <th className="border border-gray-600 bg-gray-700 p-2 text-left">{children}</th>,
+                                                td: ({ children }) => <td className="border border-gray-600 p-2">{children}</td>
+                                            }}
+                                        >
+                                            {message.content}
+                                        </ReactMarkdown>
+                                    ) : (
+                                        message.content
+                                    )}
                                 </div>
                             </div>
                         ))}

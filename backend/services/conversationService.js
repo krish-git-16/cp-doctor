@@ -89,10 +89,28 @@ const saveMessage = (conversationId, role, content) => {
         });
     });
 };
+const updateConversationTitle = (conversationId, userId, title) => {
+    return new Promise((resolve, reject) => {
+        const sql = `
+            UPDATE conversations
+            SET title = ?
+            WHERE id = ? AND user_id = ?
+        `;
+
+        db.query(sql, [title, conversationId, userId], (err, result) => {
+            if (err) {
+                return reject(err);
+            }
+
+            resolve(result.affectedRows);
+        });
+    });
+};
 module.exports = {
     createConversation,
     getConversations,
     getMessages,
     deleteConversation,
-    saveMessage
+    saveMessage,
+    updateConversationTitle
 };

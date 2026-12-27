@@ -12,3 +12,4 @@ backend/dist/
 .env
 backend/.env
 frontend/.env
+.env.local
