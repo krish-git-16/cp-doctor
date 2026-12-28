@@ -37,12 +37,18 @@ const getConversations = (userId) => {
     });
 };
 
+
 const getMessages = (conversationId) => {
     return new Promise((resolve, reject) => {
         const sql = `
             SELECT id, role, content, created_at
-            FROM messages
-            WHERE conversation_id = ?
+            FROM (
+                SELECT id, role, content, created_at
+                FROM messages
+                WHERE conversation_id = ?
+                ORDER BY created_at DESC, id DESC
+                LIMIT 20
+            ) AS recent_messages
             ORDER BY created_at ASC, id ASC
         `;
 
@@ -55,6 +61,7 @@ const getMessages = (conversationId) => {
         });
     });
 };
+
 
 const deleteConversation = (conversationId, userId) => {
     return new Promise((resolve, reject) => {
