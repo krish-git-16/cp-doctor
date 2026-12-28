@@ -11,7 +11,12 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
-function AIChat() {
+function AIChat({
+    isOpen = true,
+    isFullscreen = true,
+    onClose = () => { },
+    onToggleFullscreen = () => { }
+}) {
     const [conversations, setConversations] = useState([]);
     const [activeConversation, setActiveConversation] = useState(null);
     const [messages, setMessages] = useState([]);
@@ -211,7 +216,13 @@ function AIChat() {
     };
 
     return (
-        <div className="flex h-screen bg-gray-950 text-white">
+        <div
+            className={`${isFullscreen
+                ? "fixed inset-0 z-[100] h-screen w-screen"
+                : "fixed bottom-6 right-6 z-[100] h-[80vh] w-[50vw] min-w-[600px]"
+                } ${isOpen ? "flex" : "hidden"} overflow-hidden bg-gray-950 text-white shadow-2xl ${isFullscreen ? "" : "rounded-2xl border border-gray-700"
+                }`}
+        >
 
             <aside className="w-72 shrink-0 border-r border-gray-800 bg-gray-900 p-4 flex flex-col">
 
@@ -265,13 +276,33 @@ function AIChat() {
 
             <main className="flex flex-1 flex-col min-w-0">
 
-                <header className="border-b border-gray-800 px-6 py-4">
-                    <h2 className="font-semibold">
-                        AI Assistant
-                    </h2>
-                    <p className="text-sm text-gray-400">
-                        Ask anything about DSA and competitive programming.
-                    </p>
+                <header className="flex items-center justify-between border-b border-gray-800 px-6 py-4">
+                    <div>
+                        <h2 className="font-semibold">
+                            AI Assistant
+                        </h2>
+                        <p className="text-sm text-gray-400">
+                            Ask anything about DSA and competitive programming.
+                        </p>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={onToggleFullscreen}
+                            className="rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-gray-800"
+                            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                        >
+                            {isFullscreen ? "↙" : "↗"}
+                        </button>
+
+                        <button
+                            onClick={onClose}
+                            className="rounded-lg px-3 py-2 text-gray-300 hover:bg-red-600"
+                            title="Close chat"
+                        >
+                            ×
+                        </button>
+                    </div>
                 </header>
 
                 <div className="flex-1 overflow-y-auto p-6">
