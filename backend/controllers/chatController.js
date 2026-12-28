@@ -1,5 +1,6 @@
 const aiService = require("../services/aiService");
 const conversationService = require("../services/conversationService");
+const { getUserContext } = require("../services/userContextService");
 
 const createConversation = async (req, res) => {
     try {
@@ -116,6 +117,15 @@ const sendMessage = async (req, res) => {
         const history = await conversationService.getMessages(
             conversationId
         );
+
+        const userContext = await getUserContext(req.user.id);
+
+        const aiResponse = await aiService.generateResponse(
+            message.trim(),
+            history,
+            userContext
+        );
+
         if (history.length === 0) {
             const title = message.trim().replace(/\s+/g, " ").slice(0, 40);
 
@@ -130,11 +140,6 @@ const sendMessage = async (req, res) => {
             conversationId,
             "user",
             message.trim()
-        );
-
-        const aiResponse = await aiService.generateResponse(
-            message.trim(),
-            history
         );
 
         await conversationService.saveMessage(

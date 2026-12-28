@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     createConversation,
     getConversations,
@@ -19,6 +19,8 @@ function AIChat() {
     const [loading, setLoading] = useState(false);
     const [sending, setSending] = useState(false);
     const [error, setError] = useState("");
+    const [failedMessage, setFailedMessage] = useState("");
+    const sendingRef = useRef(false);
 
     const loadMessages = async (conversationId) => {
         try {
@@ -85,6 +87,7 @@ function AIChat() {
 
         if (!message || sending) return;
 
+        sendingRef.current = true;
         try {
             setSending(true);
             setError("");
@@ -128,15 +131,51 @@ function AIChat() {
                 }
             ]);
         } catch (err) {
+            setFailedMessage(message);
             setError(
                 err.response?.data?.message ||
                 "Failed to generate AI response."
             );
         } finally {
+            sendingRef.current = false;
             setSending(false);
         }
     };
 
+    const handleRetry = async () => {
+        if (!failedMessage || sendingRef.current) return;
+
+        const message = failedMessage;
+
+        try {
+            sendingRef.current = true;
+            setSending(true);
+            setError("");
+
+            const response = await sendChatMessage(
+                activeConversation,
+                message
+            );
+
+            setMessages((prev) => [
+                ...prev,
+                {
+                    role: "assistant",
+                    content: response.data.response
+                }
+            ]);
+
+            setFailedMessage("");
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Retry failed. Please try again."
+            );
+        } finally {
+            sendingRef.current = false;
+            setSending(false);
+        }
+    };
     const handleDeleteConversation = async (conversationId) => {
         try {
             console.log("Sending delete request:", conversationId);
@@ -313,16 +352,37 @@ function AIChat() {
                         ))}
 
                         {sending && (
-                            <p className="text-sm text-gray-400">
-                                CP Doctor AI is thinking...
-                            </p>
+                            <div className="flex justify-start">
+                                <div className="flex items-center gap-3 rounded-xl bg-gray-800 px-5 py-4">
+                                    <div className="flex gap-1">
+                                        <span className="h-2 w-2 animate-bounce rounded-full bg-blue-400"></span>
+                                        <span className="h-2 w-2 animate-bounce rounded-full bg-blue-400 [animation-delay:150ms]"></span>
+                                        <span className="h-2 w-2 animate-bounce rounded-full bg-blue-400 [animation-delay:300ms]"></span>
+                                    </div>
+                                    <span className="text-sm text-gray-400">
+                                        CP Doctor AI is thinking...
+                                    </span>
+                                </div>
+                            </div>
                         )}
                     </div>
 
                     {error && (
-                        <p className="mt-4 text-center text-red-400">
-                            {error}
-                        </p>
+                        <div className="mt-4 flex flex-col items-center gap-2">
+                            <p className="text-center text-red-400">
+                                {error}
+                            </p>
+
+                            {failedMessage && (
+                                <button
+                                    onClick={handleRetry}
+                                    disabled={sending}
+                                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    Retry
+                                </button>
+                            )}
+                        </div>
                     )}
 
                 </div>
