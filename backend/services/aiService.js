@@ -36,7 +36,7 @@ const generateResponse = async (message, history = [], userContext = {}) => {
         role: "user",
         parts: [{ text: message }]
     });
-
+    try {
     const response = await ai.models.generateContent({
         model: "gemini-3.5-flash-lite",
         contents,
@@ -70,7 +70,17 @@ const generateResponse = async (message, history = [], userContext = {}) => {
         }
     });
 
-    return response.text;
+    const aiResponse = response.text;
+
+    if (!aiResponse || !aiResponse.trim()) {
+        throw new Error("EMPTY_AI_RESPONSE");
+    }
+    
+    return aiResponse.trim();
+    } catch (err) {
+        console.error("Gemini API Error:", err);
+        throw err;
+    }
 };
 
 module.exports = {
