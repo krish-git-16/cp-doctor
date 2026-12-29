@@ -24,7 +24,6 @@ function App() {
             <Route path="/connect" element={<ProtectedRoute><ConnectHandle /></ProtectedRoute>} />
             <Route path="/practice" element={<ProtectedRoute><Practice /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-            <Route path="/ai-chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
         </Routes>
     );
 }

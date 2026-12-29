@@ -26,6 +26,7 @@ function AIChat({
     const [error, setError] = useState("");
     const [failedMessage, setFailedMessage] = useState("");
     const sendingRef = useRef(false);
+    const messagesContainerRef = useRef(null);
 
     const loadMessages = async (conversationId) => {
         try {
@@ -58,10 +59,17 @@ function AIChat({
             setLoading(false);
         }
     };
-
     useEffect(() => {
         loadConversations();
     }, []);
+    useEffect(() => {
+        if (messagesContainerRef.current) {
+            messagesContainerRef.current.scrollTo({
+                top: messagesContainerRef.current.scrollHeight,
+                behavior: "smooth"
+            });
+        }
+    }, [messages, sending]);
 
     const handleNewChat = async () => {
         try {
@@ -91,6 +99,8 @@ function AIChat({
         const message = input.trim();
 
         if (!message || sending) return;
+
+        const isFirstMessage = messages.length === 0;
 
         sendingRef.current = true;
         try {
@@ -135,6 +145,17 @@ function AIChat({
                     content: response.data.response
                 }
             ]);
+            if (isFirstMessage) {
+                const title = message.replace(/\s+/g, " ").slice(0, 40);
+
+                setConversations((prev) =>
+                    prev.map((conversation) =>
+                        conversation.id === conversationId
+                            ? { ...conversation, title }
+                            : conversation
+                    )
+                );
+            }
         } catch (err) {
             setFailedMessage(message);
             setError(
@@ -169,7 +190,6 @@ function AIChat({
                     content: response.data.response
                 }
             ]);
-
             setFailedMessage("");
         } catch (err) {
             setError(
@@ -219,20 +239,20 @@ function AIChat({
         <div
             className={`${isFullscreen
                 ? "fixed inset-0 z-[100] h-screen w-screen"
-                : "fixed bottom-6 right-6 z-[100] h-[80vh] w-[50vw] min-w-[600px]"
+                : "fixed inset-x-0 bottom-0 z-[100] h-[85vh] w-full sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[80vh] sm:w-[90vw] lg:w-[50vw] sm:min-w-0"
                 } ${isOpen ? "flex" : "hidden"} overflow-hidden bg-gray-950 text-white shadow-2xl ${isFullscreen ? "" : "rounded-2xl border border-gray-700"
                 }`}
         >
 
-            <aside className="w-72 shrink-0 border-r border-gray-800 bg-gray-900 p-4 flex flex-col">
+            <aside className="w-40 shrink-0 border-r border-gray-800 bg-gray-900 p-2 flex flex-col sm:w-72 sm:p-4">
 
-                <h1 className="text-xl font-bold mb-6">
+                <h1 className="text-sm font-bold mb-4 sm:text-xl sm:mb-6">
                     CP Doctor AI
                 </h1>
 
                 <button
                     onClick={handleNewChat}
-                    className="w-full rounded-lg bg-blue-600 px-4 py-3 hover:bg-blue-700"
+                    className="w-full rounded-lg bg-blue-600 px-2 py-2 text-sm hover:bg-blue-700 sm:px-4 sm:py-3"
                 >
                     + New Chat
                 </button>
@@ -305,7 +325,10 @@ function AIChat({
                     </div>
                 </header>
 
-                <div className="flex-1 overflow-y-auto p-6">
+                <div
+                    ref={messagesContainerRef}
+                    className="flex-1 overflow-y-auto p-6"
+                >
 
                     {loading && (
                         <p className="text-center text-gray-400">
