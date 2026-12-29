@@ -1,4 +1,5 @@
-import { FaUserCircle } from "react-icons/fa";
+
+import { FaCode } from "react-icons/fa";
 
 function Topbar() {
   const handle = localStorage.getItem("cfHandle") || "Not Connected";
@@ -12,13 +13,19 @@ function Topbar() {
         </p>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="text-right">
-          <p className="text-white font-semibold">{handle}</p>
-          <p className="text-sm text-gray-400">Codeforces Handle</p>
+      <div className="flex items-center gap-3 rounded-xl border border-slate-600 bg-slate-900/70 px-4 py-2">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/15">
+          <FaCode className="text-xl text-blue-400" />
         </div>
 
-        <FaUserCircle className="text-5xl text-blue-500" />
+        <div>
+          <p className="text-sm font-semibold text-white">
+            {handle === "Not Connected" ? handle : `@${handle}`}
+          </p>
+          <p className="text-xs text-gray-400">
+            Codeforces Profile
+          </p>
+        </div>
       </div>
     </header>
   );

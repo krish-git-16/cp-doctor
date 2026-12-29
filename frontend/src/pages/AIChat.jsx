@@ -239,60 +239,71 @@ function AIChat({
         <div
             className={`${isFullscreen
                 ? "fixed inset-0 z-[100] h-screen w-screen"
-                : "fixed inset-x-0 bottom-0 z-[100] h-[85vh] w-full sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[80vh] sm:w-[90vw] lg:w-[50vw] sm:min-w-0"
+                : "fixed inset-x-0 bottom-0 z-[100] h-[85vh] w-full sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[90vh] sm:w-[90vw] lg:w-[30vw] sm:min-w-0"
                 } ${isOpen ? "flex" : "hidden"} overflow-hidden bg-gray-950 text-white shadow-2xl ${isFullscreen ? "" : "rounded-2xl border border-gray-700"
                 }`}
         >
 
-            <aside className="w-40 shrink-0 border-r border-gray-800 bg-gray-900 p-2 flex flex-col sm:w-72 sm:p-4">
+            {isFullscreen && (
+                <aside className="w-40 shrink-0 border-r border-gray-800 bg-gray-900 p-2 flex flex-col sm:w-60 sm:p-4">
 
-                <h1 className="text-sm font-bold mb-4 sm:text-xl sm:mb-6">
-                    CP Doctor AI
-                </h1>
+                    <h1 className="text-sm font-bold mb-4 sm:text-xl sm:mb-6">
+                        CP Doctor AI
+                    </h1>
 
-                <button
-                    onClick={handleNewChat}
-                    className="w-full rounded-lg bg-blue-600 px-2 py-2 text-sm hover:bg-blue-700 sm:px-4 sm:py-3"
-                >
-                    + New Chat
-                </button>
+                    <button
+                        onClick={handleNewChat}
+                        className="w-full rounded-lg bg-blue-600 px-2 py-2 text-sm hover:bg-blue-700 sm:px-4 sm:py-3"
+                    >
+                        + New Chat
+                    </button>
 
-                <h2 className="mt-7 mb-3 text-sm text-gray-400">
-                    Your Conversations
-                </h2>
+                    <h2 className="mt-6 mb-2 text-sm text-gray-400">
+                        Your Conversations
+                    </h2>
 
-                <div className="flex-1 overflow-y-auto space-y-2">
-                    {conversations.map((conversation) => (
-                        <div
-                            key={conversation.id}
-                            className={`flex items-center gap-2 rounded-lg px-3 py-2 ${activeConversation === conversation.id
-                                ? "bg-gray-700"
-                                : "hover:bg-gray-800"
-                                }`}
-                        >
-                            <button
-                                onClick={() => loadMessages(conversation.id)}
-                                className="min-w-0 flex-1 truncate text-left text-sm"
-                            >
-                                {conversation.title}
-                            </button>
+                    <div className="flex-1 overflow-y-auto space-y-1">
+                        {conversations.length === 0 ? (
+                            <p className="px-2 py-6 text-center text-sm text-gray-500">
+                                No conversations yet.
+                                <span className="mt-1 block">
+                                    Start a new chat to begin!
+                                </span>
+                            </p>
+                        ) : (
+                            conversations.map((conversation) => (
+                                <div
+                                    key={conversation.id}
+                                    className={`flex items-center gap-2 rounded-lg px-3 py-2 transition-colors ${activeConversation === conversation.id
+                                        ? "bg-gray-700"
+                                        : "hover:bg-gray-800"
+                                        }`}
+                                >
+                                    <button
+                                        onClick={() => loadMessages(conversation.id)}
+                                        className="min-w-0 flex-1 truncate text-left text-sm"
+                                    >
+                                        {conversation.title}
+                                    </button>
 
-                            <button
-                                onClick={() => handleDeleteConversation(conversation.id)}
-                                className="shrink-0 rounded px-2 py-1 text-sm text-gray-400 hover:bg-red-600 hover:text-white"
-                                title="Delete conversation"
-                            >
-                                ×
-                            </button>
-                        </div>
-                    ))}
-                </div>
+                                    <button
+                                        onClick={() => handleDeleteConversation(conversation.id)}
+                                        className="shrink-0 rounded px-2 py-1 text-sm text-gray-400 hover:bg-red-600 hover:text-white"
+                                        title="Delete conversation"
+                                    >
+                                        ×
+                                    </button>
+                                </div>
+                            ))
+                        )}
+                    </div>
 
-                <div className="border-t border-gray-800 pt-4 text-xs text-gray-500">
-                    Competitive Programming Assistant
-                </div>
+                    <div className="border-t border-gray-800 pt-4 text-xs text-gray-500">
+                        Competitive Programming Assistant
+                    </div>
 
-            </aside>
+                </aside>
+            )}
 
             <main className="flex flex-1 flex-col min-w-0">
 
@@ -341,9 +352,45 @@ function AIChat({
                             <h2 className="text-3xl font-bold">
                                 How can I help you?
                             </h2>
+
                             <p className="mt-3 text-gray-400">
                                 Ask questions about DSA, C++, algorithms or Codeforces.
                             </p>
+
+                            <div className="mt-8 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
+                                <button
+                                    onClick={() => setInput("Explain binary search in C++ with an example.")}
+                                    className="rounded-xl border border-gray-700 bg-gray-900 p-4 text-left text-sm text-gray-300 transition-colors hover:border-blue-500 hover:bg-gray-800"
+                                >
+                                    <span className="mb-2 block text-lg">💡</span>
+                                    **Learn DSA**
+                                    <span className="mt-1 block text-xs text-gray-500">
+                                        Explain a DSA concept with examples.
+                                    </span>
+                                </button>
+
+                                <button
+                                    onClick={() => setInput("Analyze my Codeforces performance and suggest areas to improve.")}
+                                    className="rounded-xl border border-gray-700 bg-gray-900 p-4 text-left text-sm text-gray-300 transition-colors hover:border-blue-500 hover:bg-gray-800"
+                                >
+                                    <span className="mb-2 block text-lg">📊</span>
+                                    **Analyze Performance**
+                                    <span className="mt-1 block text-xs text-gray-500">
+                                        Understand my Codeforces progress.
+                                    </span>
+                                </button>
+
+                                <button
+                                    onClick={() => setInput("Recommend Codeforces problems based on my weak topics.")}
+                                    className="rounded-xl border border-gray-700 bg-gray-900 p-4 text-left text-sm text-gray-300 transition-colors hover:border-blue-500 hover:bg-gray-800"
+                                >
+                                    <span className="mb-2 block text-lg">🎯</span>
+                                    **Practice Problems**
+                                    <span className="mt-1 block text-xs text-gray-500">
+                                        Get personalized problem recommendations.
+                                    </span>
+                                </button>
+                            </div>
                         </div>
                     )}
 
