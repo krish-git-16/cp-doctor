@@ -11,6 +11,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
+import { FaExpand, FaCompress, FaTimes } from "react-icons/fa";
 function AIChat({
     isOpen = true,
     isFullscreen = true,
@@ -27,6 +28,7 @@ function AIChat({
     const [failedMessage, setFailedMessage] = useState("");
     const sendingRef = useRef(false);
     const messagesContainerRef = useRef(null);
+    const [deleteConfirmation, setDeleteConfirmation] = useState(null);
 
     const loadMessages = async (conversationId) => {
         try {
@@ -63,12 +65,18 @@ function AIChat({
         loadConversations();
     }, []);
     useEffect(() => {
-        if (messagesContainerRef.current) {
-            messagesContainerRef.current.scrollTo({
-                top: messagesContainerRef.current.scrollHeight,
+        const container = messagesContainerRef.current;
+
+        if (!container) return;
+
+        const frame = requestAnimationFrame(() => {
+            container.scrollTo({
+                top: container.scrollHeight,
                 behavior: "smooth"
             });
-        }
+        });
+
+        return () => cancelAnimationFrame(frame);
     }, [messages, sending]);
 
     const handleNewChat = async () => {
@@ -274,9 +282,9 @@ function AIChat({
                             conversations.map((conversation) => (
                                 <div
                                     key={conversation.id}
-                                    className={`flex items-center gap-2 rounded-lg px-3 py-2 transition-colors ${activeConversation === conversation.id
-                                        ? "bg-gray-700"
-                                        : "hover:bg-gray-800"
+                                    className={`group flex items-center gap-2 rounded-lg border px-3 py-2 transition-colors ${activeConversation === conversation.id
+                                        ? "border-blue-500/40 bg-blue-500/15 text-white"
+                                        : "border-transparent text-gray-400 hover:bg-gray-800 hover:text-white"
                                         }`}
                                 >
                                     <button
@@ -287,9 +295,10 @@ function AIChat({
                                     </button>
 
                                     <button
-                                        onClick={() => handleDeleteConversation(conversation.id)}
-                                        className="shrink-0 rounded px-2 py-1 text-sm text-gray-400 hover:bg-red-600 hover:text-white"
+                                        onClick={() => setDeleteConfirmation(conversation.id)}
+                                        className="shrink-0 rounded px-2 py-1 text-sm text-gray-500 opacity-0 transition-all hover:bg-red-500/15 hover:text-red-400 group-hover:opacity-100 focus:opacity-100"
                                         title="Delete conversation"
+                                        aria-label={`Delete ${conversation.title}`}
                                     >
                                         ×
                                     </button>
@@ -298,6 +307,38 @@ function AIChat({
                         )}
                     </div>
 
+                    {deleteConfirmation !== null && (
+                        <div className="mt-3 rounded-lg border border-gray-700 bg-gray-800 p-3">
+                            <p className="text-sm text-white">
+                                Delete this conversation?
+                            </p>
+
+                            <p className="mt-1 text-xs text-gray-400">
+                                This action cannot be undone.
+                            </p>
+
+                            <div className="mt-3 flex justify-end gap-2">
+                                <button
+                                    onClick={() => setDeleteConfirmation(null)}
+                                    className="rounded-md px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-700 hover:text-white"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    onClick={async () => {
+                                        const conversationId = deleteConfirmation;
+                                        setDeleteConfirmation(null);
+                                        await handleDeleteConversation(conversationId);
+                                    }}
+                                    className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="border-t border-gray-800 pt-4 text-xs text-gray-500">
                         Competitive Programming Assistant
                     </div>
@@ -305,7 +346,7 @@ function AIChat({
                 </aside>
             )}
 
-            <main className="flex flex-1 flex-col min-w-0">
+            <main className="flex flex-1 flex-col min-w-0 min-h-0">
 
                 <header className="flex items-center justify-between border-b border-gray-800 px-6 py-4">
                     <div>
@@ -317,28 +358,36 @@ function AIChat({
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-3">
+
+                    <div className="flex items-center gap-2">
                         <button
                             onClick={onToggleFullscreen}
-                            className="rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-gray-800"
-                            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-800 hover:text-white"
+                            title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
                         >
-                            {isFullscreen ? "↙" : "↗"}
+                            {isFullscreen ? (
+                                <FaCompress size={18} />
+                            ) : (
+                                <FaExpand size={18} />
+                            )}
                         </button>
 
                         <button
                             onClick={onClose}
-                            className="rounded-lg px-3 py-2 text-gray-300 hover:bg-red-600"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-red-500/15 hover:text-red-400"
                             title="Close chat"
+                            aria-label="Close chat"
                         >
-                            ×
+                            <FaTimes size={18} />
                         </button>
                     </div>
+
                 </header>
 
                 <div
                     ref={messagesContainerRef}
-                    className="flex-1 overflow-y-auto p-6"
+                    className="flex-1 min-h-0 overflow-y-auto p-6"
                 >
 
                     {loading && (
@@ -497,15 +546,15 @@ function AIChat({
                             onKeyDown={handleKeyDown}
                             placeholder="Ask CP Doctor AI..."
                             rows={1}
-                            className="flex-1 resize-none rounded-xl border border-gray-700 bg-gray-900 px-4 py-3 text-white outline-none focus:border-blue-500"
+                            className="flex-1 min-w-0 max-h-32 resize-none overflow-y-auto rounded-xl border border-gray-700 bg-gray-900 px-4 py-3 text-sm leading-relaxed text-white outline-none transition-colors placeholder:text-gray-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
                         />
 
                         <button
                             onClick={handleSendMessage}
                             disabled={sending || !input.trim()}
-                            className="rounded-xl bg-blue-600 px-6 py-3 hover:bg-blue-700 disabled:opacity-50"
+                            className="shrink-0 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            Send
+                            {sending ? "Sending..." : "Send"}
                         </button>
 
                     </div>
