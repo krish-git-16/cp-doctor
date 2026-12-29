@@ -35,15 +35,20 @@ const getConversations = async (req, res) => {
 
 const getMessages = async (req, res) => {
     try {
-        const conversationId = req.params.id;
+        const conversationId = Number(req.params.id);
 
-        const conversations = await conversationService.getConversations(
-            req.user.id
-        );
+        if (!Number.isInteger(conversationId) || conversationId <= 0) {
+            return res.status(400).json({
+                message: "Invalid conversation ID"
+            });
+        }
 
-        const conversationExists = conversations.some(
-            (conversation) => conversation.id === Number(conversationId)
-        );
+
+        const conversationExists =
+            await conversationService.isConversationOwnedByUser(
+                conversationId,
+                req.user.id
+            );
 
         if (!conversationExists) {
             return res.status(404).json({
@@ -65,7 +70,13 @@ const getMessages = async (req, res) => {
 
 const deleteConversation = async (req, res) => {
     try {
-        const conversationId = req.params.id;
+        const conversationId = Number(req.params.id);
+
+        if (!Number.isInteger(conversationId) || conversationId <= 0) {
+            return res.status(400).json({
+                message: "Invalid conversation ID"
+            });
+        }
 
         const deleted = await conversationService.deleteConversation(
             conversationId,
@@ -94,19 +105,30 @@ const sendMessage = async (req, res) => {
         const conversationId = Number(req.params.id);
         const { message } = req.body;
 
-        if (!message || !message.trim()) {
+        if (!Number.isInteger(conversationId) || conversationId <= 0) {
+            return res.status(400).json({
+                message: "Invalid conversation ID"
+            });
+        }
+
+        if (typeof message !== "string" || !message.trim()) {
             return res.status(400).json({
                 message: "Message is required"
             });
         }
 
-        const conversations = await conversationService.getConversations(
-            req.user.id
-        );
+        if (message.trim().length > 5000) {
+            return res.status(400).json({
+                message: "Message cannot exceed 5000 characters"
+            });
+        }
 
-        const conversationExists = conversations.some(
-            (conversation) => conversation.id === conversationId
-        );
+
+        const conversationExists =
+            await conversationService.isConversationOwnedByUser(
+                conversationId,
+                req.user.id
+            );
 
         if (!conversationExists) {
             return res.status(404).json({

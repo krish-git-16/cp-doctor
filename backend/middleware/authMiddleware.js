@@ -10,6 +10,13 @@ const authMiddleware = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    if (!decoded.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authentication token."
+      });
+    }
+
     req.user = decoded;
 
     next();

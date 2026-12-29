@@ -37,6 +37,24 @@ const getConversations = (userId) => {
     });
 };
 
+const isConversationOwnedByUser = (conversationId, userId) => {
+    return new Promise((resolve, reject) => {
+        const sql = `
+            SELECT id
+            FROM conversations
+            WHERE id = ? AND user_id = ?
+        `;
+
+        db.query(sql, [conversationId, userId], (err, results) => {
+            if (err) {
+                return reject(err);
+            }
+
+            resolve(results.length > 0);
+        });
+    });
+};
+
 
 const getMessages = (conversationId) => {
     return new Promise((resolve, reject) => {
@@ -119,5 +137,6 @@ module.exports = {
     getMessages,
     deleteConversation,
     saveMessage,
-    updateConversationTitle
+    updateConversationTitle,
+    isConversationOwnedByUser
 };
