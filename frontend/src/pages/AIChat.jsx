@@ -12,6 +12,9 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
 import { FaExpand, FaCompress, FaTimes } from "react-icons/fa";
+import "katex/dist/katex.min.css";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 function AIChat({
     isOpen = true,
     isFullscreen = true,
@@ -462,6 +465,8 @@ function AIChat({
                                         <ReactMarkdown
                                             remarkPlugins={[remarkGfm]}
                                             rehypePlugins={[rehypeHighlight]}
+                                            remarkPlugins={[remarkGfm, remarkMath]}
+                                            rehypePlugins={[rehypeHighlight, rehypeKatex]}
                                             components={{
                                                 h1: ({ children }) => <h1 className="mb-3 mt-4 text-2xl font-bold">{children}</h1>,
                                                 h2: ({ children }) => <h2 className="mb-3 mt-4 text-xl font-bold">{children}</h2>,
