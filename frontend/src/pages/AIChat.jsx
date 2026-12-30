@@ -363,6 +363,14 @@ function AIChat({
 
 
                     <div className="flex items-center gap-2">
+                        {!isFullscreen && (
+                            <button
+                                onClick={handleNewChat}
+                                className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700"
+                            >
+                                + New Chat
+                            </button>
+                        )}
                         <button
                             onClick={onToggleFullscreen}
                             className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-800 hover:text-white"
@@ -463,8 +471,6 @@ function AIChat({
                                 >
                                     {message.role === "assistant" ? (
                                         <ReactMarkdown
-                                            remarkPlugins={[remarkGfm]}
-                                            rehypePlugins={[rehypeHighlight]}
                                             remarkPlugins={[remarkGfm, remarkMath]}
                                             rehypePlugins={[rehypeHighlight, rehypeKatex]}
                                             components={{
